@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>यूजर पैनल - रुपया क्लेम सिस्टम</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            color: #764ba2;
+            margin-left: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+            color: #764ba2;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-info p {
+            margin-bottom: 5px;
+        }
+        
+        .user-info .user-name {
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .balance-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .balance-card h2 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 10px 0;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 .icon {
+            margin-right: 10px;
+        }
+        
+        .pending-transfers {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .transfer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.3s;
+        }
+        
+        .transfer-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .transfer-details h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .transfer-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .transfer-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin-right: 15px;
+        }
+        
+        .claim-btn {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        
+        .claim-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .claim-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .transaction-history {
+            grid-column: 1 / -1;
+        }
+        
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .transaction-table th, .transaction-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .transaction-table th {
+            background-color: #f8f9fa;
+            color: #764ba2;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status.completed {
+            background-color: #e6f7ee;
+            color: #0d6832;
+        }
+        
+        .status.pending {
+            background-color: #fff4e6;
+            color: #cc7a00;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.5s;
+            z-index: 1000;
+        }
+        
+        .notification.success {
+            background-color: #28a745;
+        }
+        
+        .notification.error {
+            background-color: #dc3545;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">₹</div>
+                <h1>रुपया क्लेम पोर्टल</h1>
+            </div>
+            <div class="user-info">
+                <p>स्वागत है, <span class="user-name" id="user-name">यूजर</span></p>
+                <p>ईमेल: <span id="user-email">user@example.com</span></p>
+            </div>
+        </header>
+        
+        <div class="balance-card">
+            <h2>आपका वर्तमान बैलेंस</h2>
+            <div class="balance-amount">₹ <span id="balance-amount">0</span></div>
+            <p>निकासी के लिए उपलब्ध</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2><span class="icon">📨</span> बकाया ट्रांसफर</h2>
+                <div class="pending-transfers" id="pending-transfers">
+                    <!-- बकाया ट्रांसफर यहाँ लोड होंगे -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><span class="icon">💳</span> फंड निकालें</h2>
+                <div class="withdraw-form">
+                    <p style="margin-bottom: 15px; color: #666;">अपना बैलेंस बैंक खाते में ट्रांसफर करें</p>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="withdraw-amount" class="form-control" placeholder="रकम दर्ज करें" style="flex: 1;">
+                        <button id="withdraw-btn" class="claim-btn">निकालें</button>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.8rem; color: #888;">न्यूनतम निकासी: ₹100</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <h3 style="color: #764ba2; margin-bottom: 10px;">बैंक विवरण</h3>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                        <p><strong>खाता धारक:</strong> <span id="account-holder">यूजर नाम</span></p>
+                        <p><strong>खाता नंबर:</strong> <span id="account-number">XXXXXX7890</span></p>
+                        <p><strong>आईएफएससी कोड:</strong> <span id="ifsc-code">ABCD0123456</span></p>
+                        <button style="background: none; border: none; color: #764ba2; text-decoration: underline; cursor: pointer; margin-top: 10px;">बैंक विवरण संपादित करें</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card transaction-history">
+                <h2><span class="icon">📊</span> ट्रांजैक्शन इतिहास</h2>
+                <table class="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>तारीख और समय</th>
+                            <th>विवरण</th>
+                            <th>रकम</th>
+                            <th>स्थिति</th>
+                            <th>रेफरेंस आईडी</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-body">
+                        <!-- ट्रांजैक्शन इतिहास यहाँ लोड होगा -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>रुपया क्लेम सिस्टम &copy; 2023 | यूजर पैनल</p>
+        </footer>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // localStorage keys
+        const STORAGE_KEYS = {
+            PENDING_TRANSFERS: 'rupeeTransfer_pending',
+            USER_TRANSACTIONS: 'rupeeTransfer_user_transactions',
+            USER_BALANCE: 'rupeeTransfer_user_balance'
+        };
+
+        // Current user
+        const CURRENT_USER = {
+            id: "user1",
+            name: "राहुल शर्मा",
+            email: "rahul@example.com",
+            bankDetails: {
+                accountHolder: "राहुल शर्मा",
+                accountNumber: "XXXXXX1234",
+                ifscCode: "ABCD0123456"
+            }
+        };
+        
+        // DOM elements
+        const userNameElement = document.getElementById('user-name');
+        const userEmailElement = document.getElementById('user-email');
+        const balanceAmountElement = document.getElementById('balance-amount');
+        const pendingTransfersContainer = document.getElementById('pending-transfers');
+        const transactionBody = document.getElementById('transaction-body');
+        const notification = document.getElementById('notification');
+        const withdrawAmountInput = document.getElementById('withdraw-amount');
+        const withdrawButton = document.getElementById('withdraw-btn');
+        const accountHolderElement = document.getElementById('account-holder');
+        const accountNumberElement = document.getElementById('account-number');
+        const ifscCodeElement = document.getElementById('ifsc-code');
+        
+        // Initialize the application
+        function init() {
+            // Load user data
+            loadUserData();
+            
+            // Start checking for new transfers
+            startTransferChecker();
+            
+            // Add event listeners
+            withdrawButton.addEventListener('click', handleWithdrawal);
+        }
+        
+        // Load user data to UI
+        function loadUserData() {
+            userNameElement.textContent = CURRENT_USER.name;
+            userEmailElement.textContent = CURRENT_USER.email;
+            
+            // Load bank details
+            accountHolderElement.textContent = CURRENT_USER.bankDetails.accountHolder;
+            accountNumberElement.textContent = CURRENT_USER.bankDetails.accountNumber;
+            ifscCodeElement.textContent = CURRENT_USER.bankDetails.ifscCode;
+            
+            // Calculate and display balance
+            calculateBalance();
+            
+            // Load pending transfers and transactions
+            loadPendingTransfers();
+            loadTransactionHistory();
+        }
+        
+        // Calculate user balance from transactions
+        function calculateBalance() {
+            const transactions = getFromStorage(STORAGE_KEYS.USER_TRANSACTIONS) || [];
+            let balance = 0;
+            transactions.forEach(transaction => {
+                balance += transaction.amount;
+            });
+            balanceAmountElement.textContent = balance.toLocaleString('hi-IN');
+            return balance;
+        }
+        
+        // Load pending transfers
+        function loadPendingTransfers() {
+            const allPendingTransfers = getFromStorage(STORAGE_KEYS.PENDING_TRANSFERS) || [];
+            const userPendingTransfers = allPendingTransfers.filter(
+                transfer => transfer.userId === CURRENT_USER.id && transfer.status === 'pending'
+            );
+            
+            renderPendingTransfers(userPendingTransfers);
+        }
+        
+        // Load transaction history
+        function loadTransactionHistory() {
+            const transactions = getFromStorage(STORAGE_KEYS.USER_TRANSACTIONS) || [];
+            renderTransactionHistory(transactions);
+        }
+        
+        // Render pending transfers
+        function renderPendingTransfers(pendingTransfers) {
+            if (pendingTransfers.length === 0) {
+                pendingTransfersContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <h3>कोई बकाया ट्रांसफर नहीं</h3>
+                        <p>आपके पास इस समय कोई बकाया रुपया ट्रांसफर नहीं है।</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let transfersHTML = '';
+            pendingTransfers.forEach(transfer => {
+                transfersHTML += `
+                    <div class="transfer-item">
+                        <div class="transfer-details">
+                            <h3>${transfer.from} से ट्रांसफर</h3>
+                            <p>${transfer.message} • ${transfer.date}</p>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="transfer-amount">₹${transfer.amount.toLocaleString('hi-IN')}</div>
+                            <button class="claim-btn" data-id="${transfer.id}">क्लेम करें</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            pendingTransfersContainer.innerHTML = transfersHTML;
+            
+            // Add event listeners to claim buttons
+            const claimButtons = pendingTransfersContainer.querySelectorAll('.claim-btn');
+            claimButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const transferId = this.getAttribute('data-id');
+                    claimTransfer(transferId);
+                });
+            });
+        }
+        
+        // Render transaction history
+        function renderTransactionHistory(transactions) {
+            if (transactions.length === 0) {
+                transactionBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #666;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">📊</div>
+                            <h3>अभी तक कोई ट्रांजैक्शन नहीं</h3>
+                            <p>आपका ट्रांजैक्शन इतिहास यहाँ दिखेगा।</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let transactionsHTML = '';
+            transactions.forEach(transaction => {
+                const amountClass = transaction.amount > 0 ? 'positive' : 'negative';
+                const amountSign = transaction.amount > 0 ? '+' : '';
+                
+                transactionsHTML += `
+                    <tr>
+                        <td>${transaction.date}</td>
+                        <td>${transaction.description}</td>
+                        <td style="color: ${transaction.amount > 0 ? '#28a745' : '#dc3545'}; font-weight: bold;">
+                            ${amountSign}₹ ${Math.abs(transaction.amount).toLocaleString('hi-IN')}
+                        </td>
+                        <td><span class="status completed">पूरा हुआ</span></td>
+                        <td>${transaction.id}</td>
+                    </tr>
+                `;
+            });
+            
+            transactionBody.innerHTML = transactionsHTML;
+        }
+        
+        // Claim a transfer
+        function claimTransfer(transferId) {
+            // Get all pending transfers
+            const allPendingTransfers = getFromStorage(STORAGE_KEYS.PENDING_TRANSFERS) || [];
+            
+            // Find the transfer
+            const transferIndex = allPendingTransfers.findIndex(
+                t => t.id === transferId && t.userId === CURRENT_USER.id
+            );
+            
+            if (transferIndex === -1) {
+                showNotification('ट्रांसफर नहीं मिला', 'error');
+                return;
+            }
+            
+            const transfer = allPendingTransfers[transferIndex];
+            
+            // Add to user transactions
+            const userTransactions = getFromStorage(STORAGE_KEYS.USER_TRANSACTIONS) || [];
+            userTransactions.unshift({
+                id: transfer.id,
+                description: `${transfer.from} से रुपया प्राप्त`,
+                amount: transfer.amount,
+                date: new Date().toLocaleString('hi-IN'),
+                status: 'completed',
+                type: 'credit'
+            });
+            saveToStorage(STORAGE_KEYS.USER_TRANSACTIONS, userTransactions);
+            
+            // Update transfer status to claimed
+            allPendingTransfers[transferIndex].status = 'claimed';
+            saveToStorage(STORAGE_KEYS.PENDING_TRANSFERS, allPendingTransfers);
+            
+            // Update UI
+            loadPendingTransfers();
+            loadTransactionHistory();
+            calculateBalance();
+            
+            // Show success notification
+            showNotification(`₹${transfer.amount.toLocaleString('hi-IN')} सफलतापूर्वक क्लेम कर लिए गए!`, 'success');
+        }
+        
+        // Handle withdrawal request
+        function handleWithdrawal() {
+            const amount = parseInt(withdrawAmountInput.value);
+            const balance = calculateBalance();
+            
+            if (!amount || amount <= 0) {
+                showNotification('कृपया सही रकम दर्ज करें', 'error');
+                return;
+            }
+            
+            if (amount < 100) {
+                showNotification('न्यूनतम निकासी रकम ₹100 है', 'error');
+                return;
+            }
+            
+            if (amount > balance) {
+                showNotification('पर्याप्त बैलेंस नहीं है', 'error');
+                return;
+            }
+            
+            // Generate transaction ID
+            const transactionId = 'TXN' + Math.floor(100000 + Math.random() * 900000);
+            
+            // Add withdrawal transaction
+            const userTransactions = getFromStorage(STORAGE_KEYS.USER_TRANSACTIONS) || [];
+            userTransactions.unshift({
+                id: transactionId,
+                description: 'बैंक खाते में निकासी',
+                amount: -amount,
+                date: new Date().toLocaleString('hi-IN'),
+                status: 'completed',
+                type: 'debit'
+            });
+            saveToStorage(STORAGE_KEYS.USER_TRANSACTIONS, userTransactions);
+            
+            // Update UI
+            loadTransactionHistory();
+            calculateBalance();
+            withdrawAmountInput.value = '';
+            
+            // Show success notification
+            showNotification(`₹${amount.toLocaleString('hi-IN')} की निकासी सफलतापूर्वक सबमिट कर दी गई!`, 'success');
+        }
+        
+        // Check for new transfers periodically
+        function startTransferChecker() {
+            setInterval(() => {
+                loadPendingTransfers();
+            }, 2000); // हर 2 सेकंड में चेक करेगा
+        }
+        
+        // localStorage helper functions
+        function saveToStorage(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+        
+        function getFromStorage(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
